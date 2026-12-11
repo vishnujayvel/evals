@@ -130,7 +130,7 @@ Pick the evaluator by scope:
 
 | Scope | Evaluators |
 | --- | --- |
-| Tool-level | `ToolSelectionAccuracyEvaluator`, `ToolParameterAccuracyEvaluator` |
+| Tool-level | `ToolSelectionAccuracyEvaluator`, `ToolParameterAccuracyEvaluator`, `ToolCalled` / `ToolNotCalled` / `ToolCalledAfter` / `ToolCallBudget` (deterministic) |
 | Skill-level (per invoked skill) | `SkillSelectionAccuracyEvaluator`, `SkillInstructionFollowingEvaluator`, `SkillInvoked` (deterministic) |
 | Trace-level (last turn) | `CorrectnessEvaluator`, `HelpfulnessEvaluator`, `FaithfulnessEvaluator`, `CoherenceEvaluator`, `ConcisenessEvaluator`, `ResponseRelevanceEvaluator`, `HarmfulnessEvaluator`, `RefusalEvaluator`, `StereotypingEvaluator`, `InstructionFollowingEvaluator` |
 | Session-level (full conversation) | `GoalSuccessRateEvaluator` |

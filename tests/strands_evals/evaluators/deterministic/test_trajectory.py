@@ -176,6 +176,34 @@ class TestTrajectoryRulesCommon:
         )
         assert _run(ToolCalledAfter(tool_name="transfer", after="verify"), session).test_pass is True
 
+    @pytest.mark.parametrize("evaluator", RULE_EVALUATORS, ids=lambda e: e.get_type_name())
+    def test_list_of_dicts_is_read_by_name(self, evaluator):
+        trajectory = [{"name": n, "input": {}} for n in ["transfer", "delete", "a", "b"]]
+        assert _run(evaluator, trajectory).test_pass is False
+
+    def test_list_of_objects_with_name_is_read(self):
+        trajectory = [ToolCall(name="verify", arguments={}), ToolCall(name="transfer", arguments={})]
+        assert _run(ToolCalledAfter(tool_name="transfer", after="verify"), trajectory).test_pass is True
+
+    @pytest.mark.parametrize("evaluator", RULE_EVALUATORS, ids=lambda e: e.get_type_name())
+    @pytest.mark.parametrize("item", [{"input": {}}, 42, {"name": None}])
+    def test_unreadable_item_fails_closed(self, evaluator, item):
+        result = _run(evaluator, ["search", item])
+        assert result.test_pass is False
+        assert "unsupported trajectory item" in result.reason
+
+    def test_session_mixes_naive_and_aware_start_times(self):
+        aware = _make_timed_tool_span("verify", 1)
+        naive = _make_timed_tool_span("transfer", 5)
+        naive.span_info.start_time = naive.span_info.start_time.replace(tzinfo=None)
+        session = Session(session_id="s1", traces=[Trace(trace_id="t1", session_id="s1", spans=[naive, aware])])
+        assert _run(ToolCalledAfter(tool_name="transfer", after="verify"), session).test_pass is True
+
+    def test_session_equal_start_times_keep_recorded_order(self):
+        spans = [_make_timed_tool_span("transfer", 1), _make_timed_tool_span("verify", 1)]
+        session = Session(session_id="s1", traces=[Trace(trace_id="t1", session_id="s1", spans=spans)])
+        assert _run(ToolCalledAfter(tool_name="transfer", after="verify"), session).test_pass is False
+
 
 class TestToolNotCalled:
     def test_passes_when_tool_absent(self):
@@ -267,8 +295,18 @@ class TestToolCallBudget:
         assert _run(ToolCallBudget(max_calls=2), _make_session(["a", "b", "c"])).test_pass is False
 
     def test_negative_budget_raises(self):
-        with pytest.raises(ValueError, match="max_calls must be >= 0"):
+        with pytest.raises(ValueError, match="max_calls must be an int >= 0"):
             ToolCallBudget(max_calls=-1)
+
+    @pytest.mark.parametrize("bad", [True, 2.5, "3"])
+    def test_non_int_budget_raises(self, bad):
+        with pytest.raises(ValueError, match="max_calls must be an int >= 0"):
+            ToolCallBudget(max_calls=bad)
+
+    def test_named_tool_on_session_trajectory(self):
+        evaluator = ToolCallBudget(max_calls=1, tool_name="a")
+        assert _run(evaluator, _make_session(["a", "b", "b"])).test_pass is True
+        assert _run(evaluator, _make_session(["a", "b", "a"])).test_pass is False
 
     def test_to_dict_omits_defaults(self):
         assert ToolCallBudget(max_calls=3).to_dict() == {"evaluator_type": "ToolCallBudget", "max_calls": 3}

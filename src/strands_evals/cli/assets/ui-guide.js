@@ -72,7 +72,9 @@ const SETTING_GUIDE = {
   version: "Which version of the evaluator's built-in prompt to use.",
   value: 'The value the output is checked against.',
   case_sensitive: 'Whether letter case has to match.',
-  tool_name: 'The tool that must appear in the trajectory.',
+  tool_name: 'The tool the check looks for in the trajectory.',
+  after: 'The tool that must be called before any call of tool_name.',
+  max_calls: 'The most tool calls allowed, of every tool or of tool_name alone.',
   skill_name: 'The skill that must appear in the trajectory.',
   pass_threshold: 'The score a case must reach to pass.',
 };
@@ -84,6 +86,7 @@ const EVALUATOR_PAGES = {
   StructuredOutputSimilarity: 'structured_output_evaluator',
   Equals: 'deterministic_evaluators', Contains: 'deterministic_evaluators', StartsWith: 'deterministic_evaluators',
   StateEquals: 'deterministic_evaluators', ToolCalled: 'deterministic_evaluators', SkillInvoked: 'deterministic_evaluators',
+  ToolNotCalled: 'deterministic_evaluators', ToolCalledAfter: 'deterministic_evaluators', ToolCallBudget: 'deterministic_evaluators',
   TypedRubricEvaluator: '', Evaluator: 'custom_evaluator',
 };
 /* Summary and settings of every built-in evaluator, as the server read them off the library. */
