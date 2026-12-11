@@ -177,7 +177,9 @@ Fast, free, exact:
 ```python
 from strands_evals.evaluators.deterministic import (
     Contains, Equals, StartsWith,   # output checks
-    ToolCalled,                     # trajectory check
+    ToolCalled, ToolNotCalled,      # trajectory checks: tool used / never used
+    ToolCalledAfter,                # precondition: every call of a tool follows another
+    ToolCallBudget,                 # at most N tool calls, overall or for one tool
     StateEquals,                    # environment-state check
 )
 ```

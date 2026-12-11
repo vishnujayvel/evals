@@ -2,7 +2,7 @@ from .environment_state import StateEquals
 from .output import Contains, Equals, StartsWith
 from .skill_invoked import SkillInvoked
 from .structured_output import StructuredOutputReport, StructuredOutputSimilarity
-from .trajectory import ToolCalled
+from .trajectory import ToolCallBudget, ToolCalled, ToolCalledAfter, ToolNotCalled
 
 __all__ = [
     "SkillInvoked",
@@ -13,4 +13,7 @@ __all__ = [
     "StructuredOutputSimilarity",
     "StateEquals",
     "ToolCalled",
+    "ToolCalledAfter",
+    "ToolCallBudget",
+    "ToolNotCalled",
 ]
