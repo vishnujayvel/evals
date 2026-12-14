@@ -130,7 +130,7 @@ Pick the evaluator by scope:
 
 | Scope | Evaluators |
 | --- | --- |
-| Tool-level | `ToolSelectionAccuracyEvaluator`, `ToolParameterAccuracyEvaluator` |
+| Tool-level | `ToolSelectionAccuracyEvaluator`, `ToolParameterAccuracyEvaluator`, `ToolCalled` / `ToolNotCalled` / `ToolCalledAfter` / `ToolCallBudget` (deterministic) |
 | Skill-level (per invoked skill) | `SkillSelectionAccuracyEvaluator`, `SkillInstructionFollowingEvaluator`, `SkillInvoked` (deterministic) |
 | Trace-level (last turn) | `CorrectnessEvaluator`, `HelpfulnessEvaluator`, `FaithfulnessEvaluator`, `CoherenceEvaluator`, `ConcisenessEvaluator`, `ResponseRelevanceEvaluator`, `HarmfulnessEvaluator`, `RefusalEvaluator`, `StereotypingEvaluator`, `InstructionFollowingEvaluator` |
 | Session-level (full conversation) | `GoalSuccessRateEvaluator` |
@@ -177,7 +177,9 @@ Fast, free, exact:
 ```python
 from strands_evals.evaluators.deterministic import (
     Contains, Equals, StartsWith,   # output checks
-    ToolCalled,                     # trajectory check
+    ToolCalled, ToolNotCalled,      # trajectory checks: tool used / never used
+    ToolCalledAfter,                # precondition: every call of a tool follows another
+    ToolCallBudget,                 # at most N tool calls, overall or for one tool
     StateEquals,                    # environment-state check
 )
 ```

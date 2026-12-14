@@ -12,7 +12,10 @@ from .deterministic import (
     StateEquals,
     StructuredOutputReport,
     StructuredOutputSimilarity,
+    ToolCallBudget,
     ToolCalled,
+    ToolCalledAfter,
+    ToolNotCalled,
 )
 from .evaluator import Evaluator
 from .faithfulness_evaluator import FaithfulnessEvaluator
@@ -70,6 +73,9 @@ __all__ = [
     "StartsWith",
     "StateEquals",
     "ToolCalled",
+    "ToolCalledAfter",
+    "ToolCallBudget",
+    "ToolNotCalled",
     "TypedRubricEvaluator",
     "Noul",
     "Scale",

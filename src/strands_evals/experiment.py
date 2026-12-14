@@ -32,7 +32,10 @@ from .evaluators.deterministic import (
     StartsWith,
     StateEquals,
     StructuredOutputSimilarity,
+    ToolCallBudget,
     ToolCalled,
+    ToolCalledAfter,
+    ToolNotCalled,
 )
 from .evaluators.evaluator import Evaluator
 from .evaluators.faithfulness_evaluator import FaithfulnessEvaluator
@@ -127,6 +130,9 @@ def _builtin_evaluator_types() -> dict[str, type[Evaluator]]:
         "StateEquals": StateEquals,
         "StructuredOutputSimilarity": StructuredOutputSimilarity,
         "ToolCalled": ToolCalled,
+        "ToolCalledAfter": ToolCalledAfter,
+        "ToolCallBudget": ToolCallBudget,
+        "ToolNotCalled": ToolNotCalled,
         "SkillInvoked": SkillInvoked,
         "TypedRubricEvaluator": TypedRubricEvaluator,
         "Cascade": Cascade,
