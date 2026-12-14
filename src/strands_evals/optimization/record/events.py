@@ -66,7 +66,13 @@ class EventLog:
       (status -> trial count), `unavailable`; on the baseline's train score under a `Pareto` that leaves
       scales to the baseline, also `baseline_scales` (metric -> the scale it set; `run.json` stores None).
     - `fit`: `candidates` (ids fitted), `is_fitted`, `error` (when the score model raised), `flagged`,
-      `diagnostics`; one per step, `is_fitted=false` also when the step scored nothing new.
+      `diagnostics`, `estimates` (candidate id -> goal metric -> `Estimate`: each candidate's
+      `Assessment.estimates`, what the ranking takes from the new fit: a flagged goal metric is left out of each
+      candidate's estimates, since the ranking judges it by its adjusted mean, and a candidate the ranking
+      assesses by measured means alone is left out, which is every candidate while every goal metric is
+      flagged or a flagged name isn't a goal metric; `{}` when `is_fitted` is false); one per step,
+      `is_fitted=false` also when the step scored nothing new. An unfitted event without an `error` keeps the
+      earlier fit in use; one with an `error` leaves none in use until the next fitted event.
     - `select`: `parent_id`, `strategy`.
     - `label`: `candidate_id`, `label` (`CandidateLabel`).
     - `invalid`: `block`, `redraw`, `updates`, `reason` (no candidate).
@@ -76,7 +82,9 @@ class EventLog:
     - `proposer_usage`: `block`, `redraw`, `usage` (`Usage`): a `propose` call's spend, written by the proposer
       for spend no returned patch carries, and by the optimizer for the returned patches' `usage` (also in
       their `observe` events, which the result's `cost` doesn't read). The result's `cost` counts every one, a
-      killed iteration's included, as `spent` counts every trial.
+      killed iteration's included, as `spent` counts every trial. A proposer's event may carry
+      fields of its own: `Reflection`'s, for a call that returned no patch after its agent ran, has `reason`,
+      `rationale`, and `state`.
     - `screened`: `block`, `key`, `reason`.
     - `resume`: `spent`, `budget`, `code` (`code_version()` of the resuming code: strands-evals version, git commit,
       dirty, numpy and optuna versions).
